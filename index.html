@@ -67,6 +67,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--coop)}
 .hist .fs svg{width:100%;height:100%;display:block}
 .hist div.me{align-items:flex-end}
 .hist div.me b{align-self:flex-end;line-height:26px}
+.hist div.op{align-items:flex-start}
+.hist div.op b{align-self:flex-start;line-height:26px}
+.hist b{position:sticky;left:0;z-index:1}
+.zA .hist b{background:#e8f4f1}.zB .hist b{background:#fbf0e6}
 .C{color:var(--coop)}.D{color:var(--def)}
 .msg{min-height:52px;margin:18px 0 0;text-align:center}
 .hist{overflow-x:auto;padding-bottom:6px;margin-top:12px}
@@ -85,7 +89,7 @@ th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
 td b{font-size:20px}
 .tw{max-width:640px;margin:auto}
 [hidden]{display:none!important}
-@media(max-width:600px){.vs{gap:20px 16px}.num{font-size:32px}.fc{width:46px;height:46px}.faces{gap:4px}}
+@media(max-width:600px){.vs{gap:20px 16px}.num{font-size:32px}.fc{width:46px;height:46px}.faces{gap:4px}.hist div{gap:2px}.hist b{width:32px}}
 @media(prefers-reduced-motion:reduce){.fc.pop svg{animation:none}}
 </style>
 </head>
@@ -178,6 +182,7 @@ $('opp').value='alld'; // A의 첫 상대 기본값: 늘 배신
 $('pay').innerHTML=['CC','CD','DC','DD'].map(k=>`<tr><td class="${k[0]}">${KO[k[0]]}</td><td class="${k[1]}">${KO[k[1]]}</td><td><b>${PAY[k][0]}</b></td><td><b>${PAY[k][1]}</b></td></tr>`).join('');
 
 const lineMe=(a,o)=>`<div class="me"><b>나</b>${a.map((m,i)=>`<span class="cell"><span class="fs" title="${i+1}라운드 내 표정">${faceFor(m,o[i])}</span><i class="h${m}" title="${i+1}라운드 ${KO[m]}">${KO[m][0]}</i></span>`).join('')}</div>`;
+const lineOp=(o,a)=>`<div class="op"><b>상대</b>${o.map((m,i)=>`<span class="cell"><i class="h${m}" title="${i+1}라운드 ${KO[m]}">${KO[m][0]}</i><span class="fs" title="${i+1}라운드 상대 표정">${faceFor(m,a[i])}</span></span>`).join('')}</div>`;
 const line=(n,a)=>`<div><b>${n}</b>${a.map((m,i)=>`<i class="h${m}" title="${i+1}라운드 ${KO[m]}">${KO[m][0]}</i>`).join('')}</div>`;
 
 /* 직접 겨뤄 보기 */
@@ -192,7 +197,7 @@ const start=()=>{
 const draw=()=>{
  $('sMe').textContent=g.a;$('sOp').textContent=g.b;
  for(const[id,m]of[['mMe',last(g.me)],['mOp',last(g.op)]]){$(id).textContent=m?KO[m]:'';$(id).className='mv '+(m||'');}
- $('hist').innerHTML=g.me.length?lineMe(g.me,g.op)+line('상대',g.op):'';
+ $('hist').innerHTML=g.me.length?lineMe(g.me,g.op)+lineOp(g.op,g.me):'';
  const x=last(g.me),y=last(g.op);
  for(const[id,h]of[['fMe',x?faceFor(x,y):''],['fOp',x?faceFor(y,x):'']]){const e=$(id);e.classList.remove('pop');e.innerHTML=h;if(h){void e.offsetWidth;e.classList.add('pop');}}
  $('hist').scrollLeft=1e6;
